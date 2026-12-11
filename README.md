@@ -1,8 +1,13 @@
 # frtag-firmware-dev
 
-In-house HTTPS host for frtag2 OTA firmware images, served via GitHub Pages.
+HTTPS host for frtag2 and frtag3 OTA firmware images, served via GitHub Pages.
 
-This is the bench host. Field units fetch from `farmranger-firmware`; only fr9
+frtag3 images (`frtag3-firmware/`) are served from here to every fr9, field and
+bench alike: the fr9 picks the folder from the version the primary reports in
+`AT+FWCHECK`, and a 3.x primary is served from `frtag3-firmware/` (see
+`fr9_application`, `fr_app/inc/frtag_fota.h`).
+
+For frtag2 this is the bench host. Field units fetch from `farmranger-firmware`; only fr9
 units built with `SWITCH_FRTAGFOTA_INHOUSE_HOST` fetch from here (see
 `fr9_application`, `fr_app/inc/frtag_fota.h`). It replaces
 `frtag-firmware-inhouse`, which fr9 builds from before the switch still poll.
@@ -18,6 +23,8 @@ units built with `SWITCH_FRTAGFOTA_INHOUSE_HOST` fetch from here (see
 ```
 https://ruangdejager.github.io/frtag-firmware-dev/frtag2-firmware/version.json
 https://ruangdejager.github.io/frtag-firmware-dev/frtag2-firmware/frtag2_<M>_<m>_<p>.bin
+https://ruangdejager.github.io/frtag-firmware-dev/frtag3-firmware/version.json
+https://ruangdejager.github.io/frtag-firmware-dev/frtag3-firmware/frtag3_<M>_<m>_<p>.bin
 ```
 
 The OTA flow always starts with `version.json`, then downloads the file its
@@ -30,20 +37,27 @@ frtag-firmware-dev/
 ├── frtag2-firmware/
 │   ├── version.json                Manifest - version / file / size / crc32 / xor
 │   └── frtag2_<M>_<m>_<p>.bin      App image, raw binary (what the modem downloads)
+├── frtag3-firmware/
+│   ├── version.json                Manifest - version / file / size / crc32 / xor
+│   └── frtag3_<M>_<m>_<p>.bin      App image, raw binary (what the modem downloads)
 ├── .nojekyll                       Serve files verbatim, no Jekyll processing
 └── README.md
 ```
 
 Older versioned `.bin` files stay alongside so a rollback can be pinned by
-editing `version.json` back to one of them.
+editing `version.json` back to one of them. For frtag3 that only helps a unit
+that has not installed the newer image yet: its bootloader installs only a
+strictly newer version.
 
 ## Publishing
 
 The frtag2 post-build script (`C:\Code\frtag2\build_scripts\create_release_hex_files.ps1`)
 writes the `.bin` and `version.json` into every host repo on every build.
-It does not commit or push. After a build:
+The frtag3 one (`C:\Code\frtag3\build_scripts\create_release_hex_files.ps1`)
+writes them into `frtag3-firmware/` here only, and skips a bench image (one built
+with `FR9_LINK_ON_DEBUG_UART`). Neither commits or pushes. After a build:
 
-1. Check `frtag2-firmware/version.json` names the `.bin` that sits next to it.
+1. Check the product folder's `version.json` names the `.bin` that sits next to it.
 2. `git add . && git commit -m "release v<M>.<m>.<p>" && git push`
 3. GitHub Pages redeploys automatically - usually under a minute.
 
