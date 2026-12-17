@@ -1,7 +1,7 @@
 {
-    "version":  "3.1.9",
-    "file":  "frtag3_3_1_9.bin",
-    "size":  175676,
-    "crc32":  "C03AA6FA",
-    "xor":  "50"
+    "version":  "3.1.10",
+    "file":  "frtag3_3_1_10.bin",
+    "size":  176188,
+    "crc32":  "6E9D3FA0",
+    "xor":  "F9"
 }
